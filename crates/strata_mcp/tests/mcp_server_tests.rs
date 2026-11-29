@@ -35,7 +35,7 @@ fn test_mcp_server_initialize_and_tools_list() {
         .as_array()
         .unwrap()
         .clone();
-    assert_eq!(tools.len(), 15);
+    assert_eq!(tools.len(), 16);
 
     let tool_names: Vec<&str> = tools.iter().map(|t| t["name"].as_str().unwrap()).collect();
     assert!(tool_names.contains(&"strata_session_info"));
@@ -43,6 +43,7 @@ fn test_mcp_server_initialize_and_tools_list() {
     assert!(tool_names.contains(&"strata_take_screenshot"));
     assert!(tool_names.contains(&"strata_mouse_move"));
     assert!(tool_names.contains(&"strata_mouse_click"));
+    assert!(tool_names.contains(&"strata_mouse_double_click"));
     assert!(tool_names.contains(&"strata_mouse_down"));
     assert!(tool_names.contains(&"strata_mouse_up"));
     assert!(tool_names.contains(&"strata_mouse_scroll"));

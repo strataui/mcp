@@ -228,6 +228,23 @@ impl StrataDevClient {
         )
     }
 
+    /// Double-clicks at the current or specified coordinates, emitting `EventType::DblClick`.
+    pub fn mouse_double_click(
+        &self,
+        button: &str,
+        x: Option<f32>,
+        y: Option<f32>,
+    ) -> Result<Value, String> {
+        self.call(
+            "mouse_double_click",
+            serde_json::json!({
+                "button": button,
+                "x": x,
+                "y": y,
+            }),
+        )
+    }
+
     /// Emulates mouse button down.
     pub fn mouse_down(
         &self,

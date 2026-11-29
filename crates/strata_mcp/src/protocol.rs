@@ -212,6 +212,13 @@ pub enum McpAction {
         #[serde(default = "default_one")]
         count: usize,
     },
+    /// Performs a double-click at the current or specified coordinates.
+    DoubleClick {
+        x: Option<f32>,
+        y: Option<f32>,
+        #[serde(default = "default_left")]
+        button: String,
+    },
     /// Scrolls the viewport horizontally or vertically.
     Scroll {
         #[serde(default)]

@@ -207,7 +207,7 @@ impl McpServer {
             },
             McpTool {
                 name: "strata_mouse_click".to_string(),
-                description: "Performs a mouse click at current or specified coordinates using the emulated cursor with automatic cursor styling.".to_string(),
+                description: "Performs a mouse click at current or specified coordinates using the emulated cursor with automatic cursor styling. Setting count=2 also dispatches EventType::DblClick.".to_string(),
                 input_schema: json!({
                     "type": "object",
                     "properties": {
@@ -228,6 +228,28 @@ impl McpServer {
                             "type": "integer",
                             "enum": [1, 2],
                             "description": "Click count: 1 for single click, 2 for double click (default: 1)."
+                        }
+                    }
+                }),
+            },
+            McpTool {
+                name: "strata_mouse_double_click".to_string(),
+                description: "Performs a mouse double-click at current or specified coordinates, dispatching click events and EventType::DblClick.".to_string(),
+                input_schema: json!({
+                    "type": "object",
+                    "properties": {
+                        "x": {
+                            "type": "number",
+                            "description": "Optional X coordinate to double-click at."
+                        },
+                        "y": {
+                            "type": "number",
+                            "description": "Optional Y coordinate to double-click at."
+                        },
+                        "button": {
+                            "type": "string",
+                            "enum": ["left", "middle", "right"],
+                            "description": "Mouse button to double-click (default: 'left')."
                         }
                     }
                 }),
@@ -321,13 +343,13 @@ impl McpServer {
             },
             McpTool {
                 name: "strata_execute_actions".to_string(),
-                description: "Safely executes a sequential batch list of UI actions (moves, clicks, typing, scrolling, pauses) in order. Disallows arbitrary code execution.".to_string(),
+                description: "Safely executes a sequential batch list of UI actions (moves, clicks, double_click, typing, scrolling, pauses) in order. Disallows arbitrary code execution.".to_string(),
                 input_schema: json!({
                     "type": "object",
                     "properties": {
                         "actions": {
                             "type": "array",
-                            "description": "Array of declarative action objects (e.g. {action: 'move', x: 100, y: 200, smooth: true}, {action: 'click'}, {action: 'type', text: 'strata'})",
+                            "description": "Array of declarative action objects (e.g. {action: 'move', x: 100, y: 200, smooth: true}, {action: 'click'}, {action: 'double_click'}, {action: 'type', text: 'strata'})",
                             "items": { "type": "object" }
                         }
                     },
@@ -336,7 +358,7 @@ impl McpServer {
             },
             McpTool {
                 name: "strata_inspect_element".to_string(),
-                description: "Inspects the UI element at (x, y), returning tag name, classes, bounds, text, and computed cursor style.".to_string(),
+                description: "Inspects the UI element at (x, y), returning tag name, element_id, title, aria_label, data-* attributes, classes, bounds, text, and computed cursor style.".to_string(),
                 input_schema: json!({
                     "type": "object",
                     "properties": {
@@ -593,6 +615,26 @@ impl McpServer {
                         "Clicked {} button (count: {}) at {:?}",
                         button,
                         count,
+                        x.zip(y)
+                    )),
+                    Err(e) => ToolCallResult::error(e),
+                }
+            }
+            "strata_mouse_double_click" => {
+                let x = args.get("x").and_then(|v| v.as_f64()).map(|f| f as f32);
+                let y = args.get("y").and_then(|v| v.as_f64()).map(|f| f as f32);
+                let button = args
+                    .get("button")
+                    .and_then(|b| b.as_str())
+                    .unwrap_or("left");
+
+                match self.client.call(
+                    "mouse_double_click",
+                    json!({ "x": x, "y": y, "button": button }),
+                ) {
+                    Ok(_) => ToolCallResult::text(format!(
+                        "Double-clicked {} button at {:?}",
+                        button,
                         x.zip(y)
                     )),
                     Err(e) => ToolCallResult::error(e),
