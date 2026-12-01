@@ -17,10 +17,10 @@ keywords = ["strata", "mcp", "gui", "automation", "testing"]
 categories = ["gui", "development-tools::testing"]
 
 [workspace.dependencies]
-strata-mcp = { path = "crates/strata_mcp", version = "0.1.1" }
-strata-ui = "0.1.7"
-strata-dom = "0.1.4"
-strata-ui-platform = "0.1.5"
+strata-mcp = { path = "crates/strata_mcp", version = "0.1.2" }
+strata-ui = "0.1.8"
+strata-dom = "0.1.5"
+strata-ui-platform = "0.1.6"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 
